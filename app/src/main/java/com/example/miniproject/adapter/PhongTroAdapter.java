@@ -23,6 +23,7 @@ public class PhongTroAdapter extends RecyclerView.Adapter<PhongTroAdapter.ViewHo
     public interface OnItemClickListener {
         void onEditClick(int position);
         void onDeleteClick(int position);
+        void onDetailClick(int position);
     }
 
     public PhongTroAdapter(List<PhongTro> danhSach, OnItemClickListener listener) {
@@ -69,6 +70,13 @@ public class PhongTroAdapter extends RecyclerView.Adapter<PhongTroAdapter.ViewHo
             }
         });
 
+        holder.btnChiTiet.setOnClickListener(v -> {
+            int adapterPos = holder.getAdapterPosition();
+            if (listener != null && adapterPos != RecyclerView.NO_POSITION) {
+                listener.onDetailClick(adapterPos);
+            }
+        });
+
         // Click toàn bộ item để mở màn hình sửa
         holder.itemView.setOnClickListener(v -> {
             int adapterPos = holder.getAdapterPosition();
@@ -85,7 +93,7 @@ public class PhongTroAdapter extends RecyclerView.Adapter<PhongTroAdapter.ViewHo
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvTenPhong, tvGiaThue, tvTinhTrang;
-        Button btnSua, btnXoa;
+        Button btnSua, btnXoa, btnChiTiet;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -94,6 +102,7 @@ public class PhongTroAdapter extends RecyclerView.Adapter<PhongTroAdapter.ViewHo
             tvTinhTrang = itemView.findViewById(R.id.tvTinhTrang);
             btnSua = itemView.findViewById(R.id.btnSua);
             btnXoa = itemView.findViewById(R.id.btnXoa);
+            btnChiTiet = itemView.findViewById(R.id.btnChiTiet);
         }
     }
 }

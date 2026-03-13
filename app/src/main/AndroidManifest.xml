@@ -27,6 +27,9 @@
         <activity
             android:name=".view.AddEditActivity"
             android:exported="false" />
+        <activity
+            android:name=".view.DetailActivity"
+            android:exported="false" />
 
     </application>
 

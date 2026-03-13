@@ -57,11 +57,21 @@ public class AddEditActivity extends AppCompatActivity {
         String ma = edtMaPhong.getText().toString().trim();
         String ten = edtTenPhong.getText().toString().trim();
         String giaStr = edtGiaThue.getText().toString().trim();
+        boolean daThue = switchTinhTrang.isChecked();
+        String tenNguoiThue = edtTenNguoiThue.getText().toString().trim();
         String soDienThoai = edtSoDienThoai.getText().toString().trim();
+        boolean isCreate = editPosition == -1;
 
-        String error = controller.validate(ma, ten, giaStr, soDienThoai);
+        String error = controller.validate(
+                ma, ten, giaStr, daThue, tenNguoiThue, soDienThoai, isCreate
+        );
         if (error != null) {
             Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (controller.isMaPhongTrung(ma, editPosition)) {
+            Toast.makeText(this, "Mã phòng đã tồn tại!", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -69,8 +79,8 @@ public class AddEditActivity extends AppCompatActivity {
         result.putExtra("maPhong", ma);
         result.putExtra("tenPhong", ten);
         result.putExtra("giaThue", Double.parseDouble(giaStr));
-        result.putExtra("daThuê", switchTinhTrang.isChecked());
-        result.putExtra("tenNguoiThue", edtTenNguoiThue.getText().toString().trim());
+        result.putExtra("daThuê", daThue);
+        result.putExtra("tenNguoiThue", tenNguoiThue);
         result.putExtra("soDienThoai", soDienThoai);
         result.putExtra("position", editPosition);
         setResult(RESULT_OK, result);

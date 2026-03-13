@@ -31,6 +31,17 @@
 
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/tvTongDoanhThu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="4dp"
+        android:text="Tổng doanh thu phòng đã thuê: 0 VNĐ/tháng"
+        android:textStyle="bold" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"

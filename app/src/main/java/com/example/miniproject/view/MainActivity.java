@@ -2,6 +2,7 @@ package com.example.miniproject.view;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -21,6 +22,7 @@ public class MainActivity extends AppCompatActivity implements PhongTroAdapter.O
     private RecyclerView recyclerView;
     private PhongTroAdapter adapter;
     private PhongTroController controller;
+    private TextView tvTongDoanhThu;
 
     // ✅ Thay đổi 1: Khai báo ActivityResultLauncher
     private ActivityResultLauncher<Intent> addLauncher;
@@ -35,9 +37,11 @@ public class MainActivity extends AppCompatActivity implements PhongTroAdapter.O
 
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        tvTongDoanhThu = findViewById(R.id.tvTongDoanhThu);
 
         adapter = new PhongTroAdapter(controller.getDanhSachPhong(), this);
         recyclerView.setAdapter(adapter);
+        capNhatTongDoanhThu();
 
         // ✅ Thay đổi 2: Đăng ký launcher cho THÊM
         addLauncher = registerForActivityResult(
@@ -56,6 +60,7 @@ public class MainActivity extends AppCompatActivity implements PhongTroAdapter.O
 
                         if (controller.themPhong(phongMoi)) {
                             adapter.notifyItemInserted(controller.getDanhSachPhong().size() - 1);
+                            capNhatTongDoanhThu();
                             Toast.makeText(this, "Thêm phòng thành công!", Toast.LENGTH_SHORT).show();
                         } else {
                             Toast.makeText(this, "Mã phòng đã tồn tại!", Toast.LENGTH_SHORT).show();
@@ -81,6 +86,7 @@ public class MainActivity extends AppCompatActivity implements PhongTroAdapter.O
                         PhongTro phongMoi = new PhongTro(ma, ten, gia, thuê, nguoiThue, sdt);
                         controller.suaPhong(pos, phongMoi);
                         adapter.notifyItemChanged(pos);
+                        capNhatTongDoanhThu();
                         Toast.makeText(this, "Cập nhật thành công!", Toast.LENGTH_SHORT).show();
                     }
                 }
@@ -98,12 +104,7 @@ public class MainActivity extends AppCompatActivity implements PhongTroAdapter.O
         PhongTro phong = controller.getDanhSachPhong().get(position);
         Intent intent = new Intent(this, AddEditActivity.class);
         intent.putExtra("position", position);
-        intent.putExtra("maPhong", phong.getMaPhong());
-        intent.putExtra("tenPhong", phong.getTenPhong());
-        intent.putExtra("giaThue", phong.getGiaThue());
-        intent.putExtra("daThuê", phong.isDaThuê());
-        intent.putExtra("tenNguoiThue", phong.getTenNguoiThue());
-        intent.putExtra("soDienThoai", phong.getSoDienThoai());
+        putPhongExtra(intent, phong);
 
         editLauncher.launch(intent);
     }
@@ -117,9 +118,35 @@ public class MainActivity extends AppCompatActivity implements PhongTroAdapter.O
                     controller.xoaPhong(position);
                     adapter.notifyItemRemoved(position);
                     adapter.notifyItemRangeChanged(position, controller.getDanhSachPhong().size());
+                    capNhatTongDoanhThu();
                     Toast.makeText(this, "Đã xóa phòng!", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Hủy", null)
                 .show();
+    }
+
+    @Override
+    public void onDetailClick(int position) {
+        PhongTro phong = controller.getDanhSachPhong().get(position);
+        Intent intent = new Intent(this, DetailActivity.class);
+        putPhongExtra(intent, phong);
+        startActivity(intent);
+    }
+
+    private void putPhongExtra(Intent intent, PhongTro phong) {
+        intent.putExtra("maPhong", phong.getMaPhong());
+        intent.putExtra("tenPhong", phong.getTenPhong());
+        intent.putExtra("giaThue", phong.getGiaThue());
+        intent.putExtra("daThuê", phong.isDaThuê());
+        intent.putExtra("tenNguoiThue", phong.getTenNguoiThue());
+        intent.putExtra("soDienThoai", phong.getSoDienThoai());
+    }
+
+    private void capNhatTongDoanhThu() {
+        double tongDoanhThu = controller.tinhTongDoanhThuDaThue();
+        tvTongDoanhThu.setText(String.format(
+                "Tổng doanh thu phòng đã thuê: %,.0f VNĐ/tháng",
+                tongDoanhThu
+        ));
     }
 }

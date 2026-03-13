@@ -28,6 +28,28 @@ public class PhongTroController {
         return danhSachPhong;
     }
 
+    public boolean isMaPhongTrung(String maPhong, int excludePosition) {
+        if (maPhong == null) return false;
+        for (int i = 0; i < danhSachPhong.size(); i++) {
+            if (i == excludePosition) continue;
+            PhongTro p = danhSachPhong.get(i);
+            if (maPhong.equalsIgnoreCase(p.getMaPhong())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public double tinhTongDoanhThuDaThue() {
+        double tong = 0;
+        for (PhongTro p : danhSachPhong) {
+            if (p.isDaThuê()) {
+                tong += p.getGiaThue();
+            }
+        }
+        return tong;
+    }
+
     // CREATE
     public boolean themPhong(PhongTro phong) {
         for (PhongTro p : danhSachPhong) {
@@ -56,11 +78,15 @@ public class PhongTroController {
     }
 
     // VALIDATE
-    public String validate(String maPhong, String tenPhong, String giaThue, String soDienThoai) {
+    public String validate(String maPhong, String tenPhong, String giaThue,
+                           boolean daThue, String tenNguoiThue, String soDienThoai,
+                           boolean isCreate) {
         if (maPhong.isEmpty()) return "Mã phòng không được để trống!";
+        if (!maPhong.matches("^P\\d{3,}$")) {
+            return "Mã phòng không hợp lệ! Ví dụ: P001";
+        }
         if (tenPhong.isEmpty()) return "Tên phòng không được để trống!";
         if (giaThue.isEmpty()) return "Giá thuê không được để trống!";
-        if (soDienThoai.isEmpty()) return "Số điện thoại không được để trống!";
 
         try {
             double gia = Double.parseDouble(giaThue);
@@ -69,8 +95,25 @@ public class PhongTroController {
             return "Giá thuê không hợp lệ!";
         }
 
-        // SĐT VN cơ bản: bắt đầu bằng 0 và có tổng 10 chữ số
-        if (!soDienThoai.matches("^0\\d{9}$")) {
+        // Khi tạo mới/sửa mà phòng đã thuê, bắt buộc nhập người thuê và số điện thoại.
+        if (daThue) {
+            if (tenNguoiThue == null || tenNguoiThue.trim().isEmpty()) {
+                return "Phòng đã thuê phải có tên người thuê!";
+            }
+            if (soDienThoai == null || soDienThoai.trim().isEmpty()) {
+                return "Phòng đã thuê phải có số điện thoại!";
+            }
+        }
+
+        // Khi tạo mới, bắt buộc các thông tin liên hệ nếu có người thuê.
+        if (isCreate && tenNguoiThue != null && !tenNguoiThue.trim().isEmpty()
+                && (soDienThoai == null || soDienThoai.trim().isEmpty())) {
+            return "Vui lòng nhập số điện thoại khi đã có tên người thuê!";
+        }
+
+        // Validate định dạng SĐT ở cả tạo và sửa nếu người dùng nhập.
+        if (soDienThoai != null && !soDienThoai.trim().isEmpty()
+                && !soDienThoai.matches("^0\\d{9}$")) {
             return "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0!";
         }
         return null; // null = hợp lệ
