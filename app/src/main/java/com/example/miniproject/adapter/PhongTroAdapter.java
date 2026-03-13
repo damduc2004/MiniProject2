@@ -56,14 +56,24 @@ public class PhongTroAdapter extends RecyclerView.Adapter<PhongTroAdapter.ViewHo
         }
 
         holder.btnSua.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onEditClick(holder.getAdapterPosition());
+            int adapterPos = holder.getAdapterPosition();
+            if (listener != null && adapterPos != RecyclerView.NO_POSITION) {
+                listener.onEditClick(adapterPos);
             }
         });
 
         holder.btnXoa.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onDeleteClick(holder.getAdapterPosition());
+            int adapterPos = holder.getAdapterPosition();
+            if (listener != null && adapterPos != RecyclerView.NO_POSITION) {
+                listener.onDeleteClick(adapterPos);
+            }
+        });
+
+        // Click toàn bộ item để mở màn hình sửa
+        holder.itemView.setOnClickListener(v -> {
+            int adapterPos = holder.getAdapterPosition();
+            if (listener != null && adapterPos != RecyclerView.NO_POSITION) {
+                listener.onEditClick(adapterPos);
             }
         });
     }

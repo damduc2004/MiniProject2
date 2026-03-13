@@ -57,8 +57,9 @@ public class AddEditActivity extends AppCompatActivity {
         String ma = edtMaPhong.getText().toString().trim();
         String ten = edtTenPhong.getText().toString().trim();
         String giaStr = edtGiaThue.getText().toString().trim();
+        String soDienThoai = edtSoDienThoai.getText().toString().trim();
 
-        String error = controller.validate(ma, ten, giaStr);
+        String error = controller.validate(ma, ten, giaStr, soDienThoai);
         if (error != null) {
             Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
             return;
@@ -70,7 +71,7 @@ public class AddEditActivity extends AppCompatActivity {
         result.putExtra("giaThue", Double.parseDouble(giaStr));
         result.putExtra("daThuê", switchTinhTrang.isChecked());
         result.putExtra("tenNguoiThue", edtTenNguoiThue.getText().toString().trim());
-        result.putExtra("soDienThoai", edtSoDienThoai.getText().toString().trim());
+        result.putExtra("soDienThoai", soDienThoai);
         result.putExtra("position", editPosition);
         setResult(RESULT_OK, result);
         finish();
